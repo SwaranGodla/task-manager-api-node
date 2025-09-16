@@ -30,13 +30,16 @@ A RESTful API for managing users and tasks with authentication, built using Node
 - **env-cmd** - Environment command execution
 - **multer** - File upload handling
 - **sharp** - Image processing and optimization
+- **Jest** - Testing framework
+- **Supertest** - HTTP assertion library for API testing
 
 ## Project Structure
 
 ```
 task-manager/
 ├── config/
-│   └── dev.env                  # Environment variables
+│   ├── dev.env                  # Development environment variables
+│   └── test.env                 # Test environment variables
 ├── src/
 │   ├── db/
 │   │   └── mongoose.js          # Database connection
@@ -50,6 +53,9 @@ task-manager/
 │   └── routers/
 │       ├── user.js              # User routes
 │       └── task.js              # Task routes
+├── tests/
+│   ├── user.test.js             # User API tests
+│   └── math.test.js             # Math utility tests
 ├── index.js                     # Main application file
 ├── package.json                 # Dependencies and scripts
 └── README.md                    # Project documentation
@@ -324,10 +330,83 @@ The API returns appropriate HTTP status codes:
 
 - `npm start` - Start the production server
 - `npm run dev` - Start development server with nodemon
+- `npm test` - Run test suite with Jest in watch mode
 
 ### Database
 
 The application connects to MongoDB. Make sure MongoDB is running locally or update the connection string for MongoDB Atlas.
+
+## Testing
+
+The application includes comprehensive test coverage using Jest and Supertest for API testing.
+
+### Test Setup
+
+- **Jest**: Testing framework with Node.js environment
+- **Supertest**: HTTP assertion library for testing Express routes
+- **Test Database**: Separate test environment configuration
+- **Test Isolation**: Each test runs with a clean database state
+
+### Running Tests
+
+```bash
+# Run all tests in watch mode
+npm test
+
+# Run tests once (without watch mode)
+npx jest
+
+# Run tests with coverage
+npx jest --coverage
+```
+
+### Test Structure
+
+#### User API Tests (`tests/user.test.js`)
+- **User Registration**: Tests user signup functionality
+- **User Login**: Tests authentication flow
+- **User Logout**: Tests session management
+- **User Profile**: Tests user data retrieval
+- **User Management**: Tests user CRUD operations
+
+#### Math Utility Tests (`tests/math.test.js`)
+- **Basic Operations**: Tests mathematical functions
+- **Edge Cases**: Tests boundary conditions
+
+### Test Environment
+
+Tests use a separate environment configuration (`config/test.env`):
+- Separate test database
+- Test-specific API keys
+- Isolated test data
+
+### Writing Tests
+
+Example test structure:
+```javascript
+test('should create a new user', async () => {
+    const userData = {
+        name: 'Test User',
+        email: 'test@example.com',
+        password: 'password123'
+    };
+    
+    const response = await request(app)
+        .post('/users')
+        .send(userData);
+    
+    expect(response.status).toBe(201);
+    expect(response.body.user.email).toBe(userData.email);
+    expect(response.body.token).toBeDefined();
+});
+```
+
+### Test Best Practices
+
+- **Setup/Cleanup**: Each test starts with a clean database
+- **Authentication**: Tests include proper JWT token handling
+- **Error Handling**: Tests cover both success and error scenarios
+- **Data Validation**: Tests verify input validation and sanitization
 
 ## Avatar Upload Functionality
 
